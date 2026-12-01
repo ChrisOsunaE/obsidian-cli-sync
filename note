@@ -1,0 +1,103 @@
+#!/bin/bash
+VAULT_DIR="$HOME/Notes"
+REMOTE="gdrive:Notes"
+
+# Variables de tiempo para los metadatos
+CURRENT_DATE=$(date +"%Y-%m-%d")
+CURRENT_TIME=$(date +"%H:%M")
+
+case "$1" in
+  sync)
+    echo "Sincronizando con Google Drive..."
+    rclone bisync "$VAULT_DIR" "$REMOTE" --create-empty-src-dirs --resync --verbose
+    ;;
+  list)
+    find "$VAULT_DIR" -type f -name "*.md"
+    ;;
+  todo)
+    grep -rnw "$VAULT_DIR" -e "- \[ \]"
+    ;;
+  find)
+    cd "$VAULT_DIR" || exit
+    selected=$(find . -type f -name "*.md" | fzf --prompt="Buscar nota> " --preview="cat {}")
+    [ -n "$selected" ] && nvim "$selected"
+    ;;
+  search)
+    cd "$VAULT_DIR" || exit
+    selected=$(rg --color=always --line-number --no-heading --smart-case "" | \
+               fzf --ansi --prompt="Buscar contenido> " --delimiter : \
+               --preview 'cat {1}' | awk -F ':' '{print $1}')
+    [ -n "$selected" ] && nvim "$selected"
+    ;;
+  hoy)
+        FILE_PATH="$VAULT_DIR/00_Bandeja_de_Entrada/$CURRENT_DATE.md"
+        
+        if [ ! -f "$FILE_PATH" ]; then
+          cat <<EOF > "$FILE_PATH"
+---
+title: "Registro Diario"
+date: $CURRENT_DATE
+time: $CURRENT_TIME
+tags: [diario]
+---
+# 📅 $CURRENT_DATE
+
+## 📥 Vaciado Mental / Pendientes Futuros
+- [ ] 
+
+## 🎯 Tareas del Día (Foco)
+- [ ] 
+
+## 🧠 Aprendizaje y Notas Rápidas
+- 
+
+## 🚧 Bloqueos y Soluciones (Código, Servidores, etc.)
+- 
+
+EOF
+          echo "Registro diario creado."
+        fi
+        nvim "$FILE_PATH"
+        ;;
+      archivar)
+        DEST_DIR="$VAULT_DIR/06_Archivo/Diarios_Historicos"
+
+        mkdir -p "$DEST_DIR"
+
+        echo "Buscando diarios con más de 7 días de antigüedad para archivar..."
+
+        MOVED=$(find "$VAULT_DIR/00_Bandeja_de_Entrada" -maxdepth 1 -type f -name "????-??-??.md" -mtime +7 -print -exec mv {} "$DEST_DIR" \;)
+
+        if [ -n "$MOVED" ]; then
+          echo "✅ Se movieron los siguientes diarios a Archivo:"
+          echo "$MOVED" | awk -F/ '{print $NF}'
+        else
+          echo "ℹ️ No hay diarios viejos para archivar."
+        fi
+        ;;
+      *)
+    if [ -z "$1" ]; then
+      echo "Uso: note [sync | list | todo | find | search | archivar | hoy | \"Titulo\"]"
+      exit 1
+    fi
+    
+    FILE_NAME=$(echo "$1" | tr ' ' '_').md
+    FILE_PATH="$VAULT_DIR/00_Bandeja_de_Entrada/$FILE_NAME"
+    
+    # Inyección de metadatos YAML para notas nuevas
+    if [ ! -f "$FILE_PATH" ]; then
+      cat <<EOF > "$FILE_PATH"
+---
+title: "$1"
+date: $CURRENT_DATE
+time: $CURRENT_TIME
+tags: []
+---
+# $1
+
+EOF
+    fi
+    
+    nvim "$FILE_PATH"
+    ;;
+esac
