@@ -8,8 +8,12 @@ CURRENT_TIME=$(date +"%H:%M")
 
 case "$1" in
   sync)
-    echo "Sincronizando con Google Drive..."
-    rclone bisync "$VAULT_DIR" "$REMOTE" --create-empty-src-dirs --resync --verbose
+    echo "Sincronizando con Google Drive (Modo Normal)..."
+    rclone bisync "$VAULT_DIR" "$REMOTE" --create-empty-src-dirs --verbose
+    ;;
+  resync)
+    echo "Sincronizando con Google Drive (Reconstruyendo historial)..."
+    rclone bisync "$VAULT_DIR" "$REMOTE" --create-empty-src-dirs --verbose --resync
     ;;
   list)
     find "$VAULT_DIR" -type f -name "*.md"

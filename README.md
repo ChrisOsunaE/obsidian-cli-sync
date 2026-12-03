@@ -3,12 +3,14 @@
 Un script de Bash para capturar notas rápidamente desde la terminal en Arch Linux y sincronizarlas con Google Drive, diseñado para integrarse con Obsidian.
 
 ## Dependencias
+
 - \`rclone\` (Para sincronización con Google Drive)
 - \`fzf\` (Búsqueda difusa interactiva)
 - \`ripgrep\` (Búsqueda ultrarrápida de contenido)
 - \`neovim\` (Editor de texto por defecto)
 
 ## Instalación
+
 1. Asegúrate de tener configurado tu remoto en rclone como \`gdrive:Notes\`.
 2. Copia el script \`note\` a un directorio en tu PATH:
    \`\`\`bash
@@ -22,6 +24,7 @@ Un script de Bash para capturar notas rápidamente desde la terminal en Arch Lin
    \`\`\`
 
 ## Uso
+
 - \`note hoy\` : Crea/abre el registro diario para vaciado mental.
 - \`note "Titulo"\` : Crea una nueva nota en la Bandeja de Entrada con YAML Frontmatter.
 - \`note find\` : Busca notas por título interactivamente.
